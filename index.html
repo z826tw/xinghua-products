@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>員林興華新商品學習站</title>
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="興華商品">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#0b4f9c">
+<meta name="robots" content="noindex,nofollow">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#f3f6fb;color:#16202e;font:16px/1.6 "PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif}
+button,input,select{font:inherit}
+.bar{position:fixed;top:0;left:0;right:0;height:calc(34px + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) 10px 0;display:flex;align-items:center;gap:8px;background:#0b4f9c;color:#fff;font-size:13px;z-index:20}
+.bar b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.bar button{border:1px solid #ffffff80;background:transparent;color:#fff;border-radius:999px;padding:2px 12px;font-size:13px;cursor:pointer}
+.bar[hidden]{display:none}
+#app{position:fixed;left:0;right:0;bottom:0;top:calc(34px + env(safe-area-inset-top,0px));width:100%;height:calc(100% - 34px - env(safe-area-inset-top,0px));border:0;background:#fff}
+#app[hidden]{display:none}
+.gate{min-height:100%;display:grid;place-items:center;padding:24px 16px}
+.gate[hidden]{display:none}
+.card{width:100%;max-width:400px;background:#fff;border-radius:20px;padding:28px 22px;box-shadow:0 10px 30px #0b254518;text-align:center}
+.logo{width:76px;height:76px;border-radius:18px;background:#0b4f9c;display:grid;place-items:center;margin:0 auto 14px}
+.logo img{width:58px}
+h1{font-size:22px;margin:0 0 4px}
+.sub{color:#5a6576;margin:0 0 20px;font-size:15px}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;border:0;border-radius:14px;padding:14px;font-size:17px;font-weight:700;cursor:pointer;background:#0b4f9c;color:#fff}
+.btn.g{background:#fff;color:#16202e;border:1.5px solid #d3dae5}
+.btn.l{background:transparent;color:#5a6576;font-weight:500;font-size:15px;margin-top:8px}
+.btn:disabled{opacity:.6}
+form{text-align:left;display:grid;gap:14px}
+label{display:grid;gap:6px;font-weight:700;font-size:15px}
+input,select{width:100%;border:1.5px solid #d3dae5;border-radius:12px;padding:12px;font-size:17px;background:#fff}
+.msg{min-height:22px;font-size:14px;color:#c0392b;margin:10px 0 0}
+.ok{color:#1e7d45}
+.pend{font-size:48px;line-height:1;margin-bottom:8px}
+.adm{position:fixed;inset:0;z-index:30;background:#f3f6fb;overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 12px) 14px 40px}
+.adm[hidden]{display:none}
+.adm .in{max-width:640px;margin:0 auto}
+.adm .top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.adm .top h2{flex:1;margin:0;font-size:20px}
+.adm .top button{border:1.5px solid #d3dae5;background:#fff;border-radius:999px;padding:6px 16px;cursor:pointer}
+.box{background:#fff;border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 2px 10px #0b25450d}
+.box h3{margin:0 0 10px;font-size:17px}
+.u{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center;padding:12px 0;border-top:1px solid #e8edf4}
+.u:first-of-type{border-top:0}
+.u .n{font-weight:700}
+.u small{display:block;color:#5a6576;font-weight:400;word-break:break-all}
+.u .acts{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
+.u select{width:auto;padding:6px 8px;font-size:15px}
+.u button{border:0;border-radius:10px;padding:7px 14px;cursor:pointer;font-size:15px;font-weight:700}
+.u .ap{background:#1e7d45;color:#fff}.u .rj{background:#fdecea;color:#c0392b}.u .sp{background:#eef2f7;color:#16202e}
+.tag{display:inline-block;font-size:12px;border-radius:999px;padding:1px 9px;margin-left:6px;font-weight:700}
+.tag.p{background:#fff4d6;color:#8a5a00}.tag.a{background:#e3f4ea;color:#1e7d45}.tag.s{background:#eef2f7;color:#5a6576}
+.note{font-size:14px;color:#5a6576;margin:6px 0 0}
+</style>
+</head>
+<body>
+<div class="bar" id="bar" hidden><b id="who"></b><button id="admBtn" type="button" hidden>成員管理</button><button id="outBtn" type="button">登出</button></div>
+<iframe id="app" title="員林興華新商品學習站" hidden></iframe>
+
+<main class="gate" id="gate">
+ <div class="card">
+  <div class="logo"><img src="logo-xinghua.png" alt="興華"></div>
+  <h1>員林興華新商品學習站</h1>
+  <p class="sub" id="gsub">員林興華通訊處內部使用</p>
+  <div id="gbody"><p class="sub">載入中…</p></div>
+  <p class="msg" id="gmsg"></p>
+ </div>
+</main>
+
+<section class="adm" id="adm" hidden>
+ <div class="in">
+  <div class="top"><h2>成員管理</h2><button type="button" id="admClose">回到網站</button></div>
+  <div class="box"><h3>等待核准</h3><div id="uPend"></div></div>
+  <div class="box"><h3>已核准的成員</h3><div id="uOk"></div></div>
+  <div class="box"><h3>已停用</h3><div id="uOff"></div></div>
+  <div class="box"><h3>上傳網站內容</h3>
+   <p class="note">網站的商品資料、制度內容放在這裡，只有核准的人看得到。Claude 給你新的「products-app.html」時，在這裡選檔案上傳，大家重新整理就會看到新版。</p>
+   <input type="file" id="upFile" accept=".html,text/html" style="margin-top:10px">
+   <p class="msg" id="upMsg"></p>
+  </div>
+ </div>
+</section>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+const APP='products';
+const OWNER='z826tw@gmail.com';
+const ROLES=['新人','業代','業務主任','業務襄理','區經理','處經理','人力主委'];
+const cfg={apiKey:"AIzaSyBiaHffxM8zOMVhVrimhSJeZqY3OmL0xbY",authDomain:"yuanlin-xinghua.firebaseapp.com",projectId:"yuanlin-xinghua",storageBucket:"yuanlin-xinghua.firebasestorage.app",messagingSenderId:"550084492549",appId:"1:550084492549:web:c96a2c127d8f52c5b10b6c"};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let auth,db,ME=null;
+function gate(html,sub){$('app').hidden=true;$('bar').hidden=true;$('gate').hidden=false;$('gbody').innerHTML=html;$('gmsg').textContent='';if(sub)$('gsub').textContent=sub}
+function err(m){$('gmsg').className='msg';$('gmsg').textContent=m}
+const G_ICON='<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
+
+function showLogin(){
+ gate(`<button class="btn g" id="gBtn" type="button">${G_ICON}用 Google 帳號登入</button><p class="note">第一次登入要填姓名和職稱，主委核准後就能使用。</p>`,'員林興華通訊處內部使用');
+ $('gBtn').onclick=async()=>{
+  const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
+  try{await auth.signInWithPopup(p)}
+  catch(e){
+   if(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment'){try{await auth.signInWithRedirect(p)}catch(e2){err('登入沒有成功：'+(e2.message||e2.code))}}
+   else if(e.code==='auth/popup-closed-by-user'||e.code==='auth/cancelled-popup-request'){err('你關掉了登入視窗，再按一次就好。')}
+   else if(e.code==='auth/unauthorized-domain'){err('這個網址還沒加進 Firebase 的「授權網域」，請主委到 Authentication → 設定 → 授權網域 新增。')}
+   else err('登入沒有成功：'+(e.message||e.code));
+  }
+ };
+}
+function showRegister(u){
+ const own=(u.email||'').toLowerCase()===OWNER;
+ gate(`<form id="rf"><p class="sub" style="margin:0">登入帳號：${esc(u.email)}</p>
+  <label>姓名<input id="rn" required maxlength="20" value="${esc(u.displayName||'')}" autocomplete="name"></label>
+  <label>職稱<select id="rr" required>${own?'<option>人力主委</option>':'<option value="" disabled selected>請選擇</option>'+ROLES.slice(0,6).map(r=>`<option>${r}</option>`).join('')}</select></label>
+  <button class="btn" type="submit">送出註冊</button></form><button class="btn l" type="button" id="lo2">換一個帳號</button>`,'第一次使用，請填寫資料');
+ $('lo2').onclick=()=>auth.signOut();
+ $('rf').onsubmit=async e=>{
+  e.preventDefault();const name=$('rn').value.trim(),role=$('rr').value;if(!name||!role)return;
+  e.submitter&&(e.submitter.disabled=true);
+  try{await db.doc('users/'+u.uid).set({name,email:u.email,role,status:own?'approved':'pending',createdAt:Date.now()});await route(u)}
+  catch(x){err('送出沒有成功：'+(x.code==='permission-denied'?'資料庫規則還沒設定好，請主委檢查 Firestore 規則。':x.message));e.submitter&&(e.submitter.disabled=false)}
+ };
+}
+function showPending(d){
+ gate(`<div class="pend">⏳</div><p><b>${esc(d.name)}</b>（${esc(d.role)}），註冊已送出。</p><p class="sub">請等人力主委核准，核准後重新整理這個網頁就能使用。</p><button class="btn" type="button" id="rl">重新整理</button><button class="btn l" type="button" id="lo3">登出</button>`,'等待核准');
+ $('rl').onclick=()=>location.reload();$('lo3').onclick=()=>auth.signOut();
+}
+function showStopped(){
+ gate(`<p>這個帳號目前停用，如有疑問請洽人力主委。</p><button class="btn l" type="button" id="lo4">登出</button>`,'帳號停用');
+ $('lo4').onclick=()=>auth.signOut();
+}
+
+async function route(u){
+ if(!u){ME=null;showLogin();return}
+ gate('<p class="sub">讀取帳號資料…</p>');
+ let snap;
+ try{snap=await db.doc('users/'+u.uid).get()}
+ catch(e){err('讀不到帳號資料：'+(e.code==='permission-denied'?'資料庫規則還沒設定好。':e.message));return}
+ if(!snap.exists){showRegister(u);return}
+ const d=snap.data();
+ if(d.status==='pending'){showPending(d);return}
+ if(d.status!=='approved'){showStopped();return}
+ const own=(u.email||'').toLowerCase()===OWNER&&u.emailVerified;
+ ME={uid:u.uid,email:u.email,name:d.name,role:d.role,level:Math.max(0,ROLES.indexOf(d.role)),admin:own||d.role==='人力主委'};
+ window.FB={db,auth,firebase,me:ME,isAdmin:ME.admin,ROLES};
+ $('who').textContent=`${ME.name}・${ME.role}`;
+ $('admBtn').hidden=!ME.admin;
+ await loadApp();
+}
+async function loadApp(){
+ gate('<p class="sub">載入網站內容…</p>');
+ let s;
+ try{s=await db.doc('apps/'+APP).get()}catch(e){err('讀不到網站內容：'+e.message);return}
+ if(!s.exists||!s.data().html){
+  gate(ME.admin?`<p>還沒有上傳網站內容。</p><p class="sub">請按下面的按鈕，選 Claude 給你的「products-app.html」上傳。</p><button class="btn" type="button" id="goAdm">成員管理與上傳</button><button class="btn l" type="button" id="lo5">登出</button>`:`<p>網站內容準備中，請稍後再來。</p><button class="btn l" type="button" id="lo5">登出</button>`,'準備中');
+  $('lo5').onclick=()=>auth.signOut();if($('goAdm'))$('goAdm').onclick=openAdm;return;
+ }
+ $('gate').hidden=true;$('bar').hidden=false;
+ const f=$('app');f.hidden=false;f.srcdoc=s.data().html;
+}
+
+/* 成員管理 */
+async function openAdm(){$('adm').hidden=false;await listUsers()}
+async function listUsers(){
+ ['uPend','uOk','uOff'].forEach(k=>$(k).innerHTML='<p class="note">讀取中…</p>');
+ let qs;try{qs=await db.collection('users').get()}catch(e){$('uPend').innerHTML='<p class="msg">讀不到成員名單：'+esc(e.message)+'</p>';return}
+ const all=qs.docs.map(x=>({id:x.id,...x.data()})).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+ const row=u=>`<div class="u" data-uid="${esc(u.id)}"><div class="n">${esc(u.name)}<span class="tag ${u.status==='approved'?'a':u.status==='pending'?'p':'s'}">${u.status==='approved'?'已核准':u.status==='pending'?'待核准':'停用'}</span><small>${esc(u.email)}</small></div>
+  <select data-role aria-label="職稱">${ROLES.map(r=>`<option ${r===u.role?'selected':''}>${r}</option>`).join('')}</select>
+  <div class="acts">${u.status!=='approved'?'<button class="ap" data-act="approve">核准</button>':''}${u.status==='approved'&&u.id!==ME.uid?'<button class="sp" data-act="stop">停用</button>':''}${u.status==='pending'?'<button class="rj" data-act="del">拒絕並刪除</button>':''}${u.status==='stopped'?'<button class="rj" data-act="del">刪除</button>':''}</div></div>`;
+ const put=(k,l,e)=>$(k).innerHTML=l.length?l.map(row).join(''):`<p class="note">${e}</p>`;
+ put('uPend',all.filter(u=>u.status==='pending'),'目前沒有人等待核准');
+ put('uOk',all.filter(u=>u.status==='approved'),'還沒有核准的成員');
+ put('uOff',all.filter(u=>u.status!=='pending'&&u.status!=='approved'),'沒有停用的帳號');
+}
+$('adm').addEventListener('click',async e=>{
+ const b=e.target.closest('button[data-act]');if(!b)return;
+ const id=b.closest('.u').dataset.uid,act=b.dataset.act,ref=db.doc('users/'+id);
+ if(act==='del'&&!confirm('確定要刪除這個帳號的註冊資料？'))return;
+ b.disabled=true;
+ try{if(act==='approve')await ref.update({status:'approved'});if(act==='stop')await ref.update({status:'stopped'});if(act==='del')await ref.delete();await listUsers()}
+ catch(x){b.disabled=false;alert('沒有成功：'+x.message)}
+});
+$('adm').addEventListener('change',async e=>{
+ const s=e.target.closest('select[data-role]');if(!s)return;
+ const id=s.closest('.u').dataset.uid;
+ try{await db.doc('users/'+id).update({role:s.value});s.style.borderColor='#1e7d45'}catch(x){alert('職稱沒有改成功：'+x.message)}
+});
+$('upFile').addEventListener('change',async e=>{
+ const f=e.target.files[0];const m=$('upMsg');if(!f)return;m.className='msg';
+ const html=await f.text();
+ if(!/<html/i.test(html)||!html.includes('xinghua-app" content="products')){m.textContent='這個檔案不是「products-app.html」，請確認選對檔案。';e.target.value='';return}
+ const size=new Blob([html]).size;if(size>1000000){m.textContent='檔案太大（超過 1MB），請跟 Claude 說。';e.target.value='';return}
+ m.textContent='上傳中…';
+ try{await db.doc('apps/'+APP).set({html,updatedAt:Date.now(),by:ME.email});m.className='msg ok';m.textContent='上傳完成！按「回到網站」就會看到新版。'}
+ catch(x){m.textContent='上傳沒有成功：'+x.message}
+ e.target.value='';
+});
+$('admClose').onclick=()=>{$('adm').hidden=true;loadApp()};
+$('admBtn').onclick=openAdm;
+$('outBtn').onclick=()=>auth.signOut();
+
+try{
+ firebase.initializeApp(cfg);auth=firebase.auth();db=firebase.firestore();
+ auth.getRedirectResult().catch(e=>err('登入沒有成功：'+(e.message||e.code)));
+ auth.onAuthStateChanged(u=>route(u).catch(e=>err('發生錯誤：'+e.message)));
+}catch(e){gate('<p>連不上登入服務，請確認網路後重新整理。</p>')}
+</script>
+</body>
+</html>
