@@ -59,6 +59,8 @@ input,select{width:100%;border:1.5px solid #d3dae5;border-radius:12px;padding:12
 .tag{display:inline-block;font-size:12px;border-radius:999px;padding:1px 9px;margin-left:6px;font-weight:700}
 .tag.p{background:#fff4d6;color:#8a5a00}.tag.a{background:#e3f4ea;color:#1e7d45}.tag.s{background:#eef2f7;color:#5a6576}
 .note{font-size:14px;color:#5a6576;margin:6px 0 0}
+.dt{display:inline-flex;align-items:center;gap:6px;font-weight:500;font-size:15px;background:#f3f6fb;border-radius:10px;padding:6px 10px}
+.dt input{width:auto;margin:0}
 </style>
 </head>
 <body>
@@ -78,9 +80,9 @@ input,select{width:100%;border:1.5px solid #d3dae5;border-radius:12px;padding:12
 <section class="adm" id="adm" hidden>
  <div class="in">
   <div class="top"><h2>成員管理</h2><button type="button" id="admClose">回到網站</button></div>
-  <div class="box"><h3>等待核准</h3><div id="uPend"></div></div>
-  <div class="box"><h3>已核准的成員</h3><div id="uOk"></div></div>
-  <div class="box"><h3>已停用</h3><div id="uOff"></div></div>
+  <div class="box mem"><h3>等待核准</h3><div id="uPend"></div></div>
+  <div class="box mem"><h3>已核准的成員</h3><p class="note" style="margin:0 0 6px">勾選「教育訓練主委」或「商品主委」的人，可以上傳新的商品內容、回覆同仁的商品詢問。</p><div id="uOk"></div></div>
+  <div class="box mem"><h3>已停用</h3><div id="uOff"></div></div>
   <div class="box"><h3>上傳網站內容</h3>
    <p class="note">網站的商品資料、制度內容放在這裡，只有核准的人看得到。Claude 給你新的「products-app.html」時，在這裡選檔案上傳，大家重新整理就會看到新版。</p>
    <input type="file" id="upFile" accept=".html,text/html" style="margin-top:10px">
@@ -96,6 +98,7 @@ input,select{width:100%;border:1.5px solid #d3dae5;border-radius:12px;padding:12
 const APP='products';
 const OWNER='z826tw@gmail.com';
 const ROLES=['新人','業代','業務主任','業務襄理','區經理','處經理','人力主委'];
+const DUTIES=['教育訓練主委','商品主委'];
 const cfg={apiKey:"AIzaSyBiaHffxM8zOMVhVrimhSJeZqY3OmL0xbY",authDomain:"yuanlin-xinghua.firebaseapp.com",projectId:"yuanlin-xinghua",storageBucket:"yuanlin-xinghua.firebasestorage.app",messagingSenderId:"550084492549",appId:"1:550084492549:web:c96a2c127d8f52c5b10b6c"};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -151,10 +154,12 @@ async function route(u){
  if(d.status==='pending'){showPending(d);return}
  if(d.status!=='approved'){showStopped();return}
  const own=(u.email||'').toLowerCase()===OWNER&&u.emailVerified;
- ME={uid:u.uid,email:u.email,name:d.name,role:d.role,level:Math.max(0,ROLES.indexOf(d.role)),admin:own||d.role==='人力主委'};
- window.FB={db,auth,firebase,me:ME,isAdmin:ME.admin,ROLES};
- $('who').textContent=`${ME.name}・${ME.role}`;
- $('admBtn').hidden=!ME.admin;
+ const duties=Array.isArray(d.duties)?d.duties.filter(x=>DUTIES.includes(x)):[];
+ ME={uid:u.uid,email:u.email,name:d.name,role:d.role,duties,level:Math.max(0,ROLES.indexOf(d.role)),admin:own||d.role==='人力主委'};
+ ME.prod=duties.length>0;ME.canUpload=ME.admin||(APP==='products'&&ME.prod);
+ window.FB={db,auth,firebase,me:ME,isAdmin:ME.admin,canProducts:ME.admin||ME.prod,ROLES};
+ $('who').textContent=`${ME.name}・${ME.role}${duties.length?'・'+duties.join('、'):''}`;
+ $('admBtn').hidden=!ME.canUpload;$('admBtn').textContent=ME.admin?'成員管理':'上傳內容';
  await loadApp();
 }
 async function loadApp(){
@@ -162,7 +167,7 @@ async function loadApp(){
  let s;
  try{s=await db.doc('apps/'+APP).get()}catch(e){err('讀不到網站內容：'+e.message);return}
  if(!s.exists||!s.data().html){
-  gate(ME.admin?`<p>還沒有上傳網站內容。</p><p class="sub">請按下面的按鈕，選 Claude 給你的「products-app.html」上傳。</p><button class="btn" type="button" id="goAdm">成員管理與上傳</button><button class="btn l" type="button" id="lo5">登出</button>`:`<p>網站內容準備中，請稍後再來。</p><button class="btn l" type="button" id="lo5">登出</button>`,'準備中');
+  gate(ME.canUpload?`<p>還沒有上傳網站內容。</p><p class="sub">請按下面的按鈕，選 Claude 給你的「products-app.html」上傳。</p><button class="btn" type="button" id="goAdm">成員管理與上傳</button><button class="btn l" type="button" id="lo5">登出</button>`:`<p>網站內容準備中，請稍後再來。</p><button class="btn l" type="button" id="lo5">登出</button>`,'準備中');
   $('lo5').onclick=()=>auth.signOut();if($('goAdm'))$('goAdm').onclick=openAdm;return;
  }
  $('gate').hidden=true;$('bar').hidden=false;
@@ -170,14 +175,14 @@ async function loadApp(){
 }
 
 /* 成員管理 */
-async function openAdm(){$('adm').hidden=false;await listUsers()}
+async function openAdm(){$('adm').hidden=false;document.querySelectorAll('.adm .mem').forEach(x=>x.hidden=!ME.admin);document.querySelector('.adm .top h2').textContent=ME.admin?'成員管理':'上傳內容';if(ME.admin)await listUsers()}
 async function listUsers(){
  ['uPend','uOk','uOff'].forEach(k=>$(k).innerHTML='<p class="note">讀取中…</p>');
  let qs;try{qs=await db.collection('users').get()}catch(e){$('uPend').innerHTML='<p class="msg">讀不到成員名單：'+esc(e.message)+'</p>';return}
  const all=qs.docs.map(x=>({id:x.id,...x.data()})).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
  const row=u=>`<div class="u" data-uid="${esc(u.id)}"><div class="n">${esc(u.name)}<span class="tag ${u.status==='approved'?'a':u.status==='pending'?'p':'s'}">${u.status==='approved'?'已核准':u.status==='pending'?'待核准':'停用'}</span><small>${esc(u.email)}</small></div>
   <select data-role aria-label="職稱">${ROLES.map(r=>`<option ${r===u.role?'selected':''}>${r}</option>`).join('')}</select>
-  <div class="acts">${u.status!=='approved'?'<button class="ap" data-act="approve">核准</button>':''}${u.status==='approved'&&u.id!==ME.uid?'<button class="sp" data-act="stop">停用</button>':''}${u.status==='pending'?'<button class="rj" data-act="del">拒絕並刪除</button>':''}${u.status==='stopped'?'<button class="rj" data-act="del">刪除</button>':''}</div></div>`;
+  <div class="acts">${u.status==='approved'?DUTIES.map(t=>`<label class="dt"><input type="checkbox" data-duty="${t}" ${(u.duties||[]).includes(t)?'checked':''}>${t}</label>`).join(''):''}${u.status!=='approved'?'<button class="ap" data-act="approve">核准</button>':''}${u.status==='approved'&&u.id!==ME.uid?'<button class="sp" data-act="stop">停用</button>':''}${u.status==='pending'?'<button class="rj" data-act="del">拒絕並刪除</button>':''}${u.status==='stopped'?'<button class="rj" data-act="del">刪除</button>':''}</div></div>`;
  const put=(k,l,e)=>$(k).innerHTML=l.length?l.map(row).join(''):`<p class="note">${e}</p>`;
  put('uPend',all.filter(u=>u.status==='pending'),'目前沒有人等待核准');
  put('uOk',all.filter(u=>u.status==='approved'),'還沒有核准的成員');
@@ -192,6 +197,8 @@ $('adm').addEventListener('click',async e=>{
  catch(x){b.disabled=false;alert('沒有成功：'+x.message)}
 });
 $('adm').addEventListener('change',async e=>{
+ const c=e.target.closest('input[data-duty]');
+ if(c){const row=c.closest('.u'),duties=[...row.querySelectorAll('input[data-duty]:checked')].map(x=>x.dataset.duty);try{await db.doc('users/'+row.dataset.uid).update({duties})}catch(x){c.checked=!c.checked;alert('沒有改成功：'+x.message)}return}
  const s=e.target.closest('select[data-role]');if(!s)return;
  const id=s.closest('.u').dataset.uid;
  try{await db.doc('users/'+id).update({role:s.value});s.style.borderColor='#1e7d45'}catch(x){alert('職稱沒有改成功：'+x.message)}
