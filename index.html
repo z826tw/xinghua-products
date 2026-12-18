@@ -124,13 +124,15 @@ function showRegister(u){
  const own=(u.email||'').toLowerCase()===OWNER;
  gate(`<form id="rf"><p class="sub" style="margin:0">登入帳號：${esc(u.email)}</p>
   <label>姓名<input id="rn" required maxlength="20" value="${esc(u.displayName||'')}" autocomplete="name"></label>
+  <label>業務員登錄字號<input id="rg" ${own?'':'required'} maxlength="20" inputmode="text" autocomplete="off" placeholder="新人還沒有字號，請填「無」"></label>
   <label>職稱<select id="rr" required>${own?'<option>人力主委</option>':'<option value="" disabled selected>請選擇</option>'+ROLES.slice(0,6).map(r=>`<option>${r}</option>`).join('')}</select></label>
   <button class="btn" type="submit">送出註冊</button></form><button class="btn l" type="button" id="lo2">換一個帳號</button>`,'第一次使用，請填寫資料');
  $('lo2').onclick=()=>auth.signOut();
  $('rf').onsubmit=async e=>{
-  e.preventDefault();const name=$('rn').value.trim(),role=$('rr').value;if(!name||!role)return;
+  e.preventDefault();const name=$('rn').value.trim(),role=$('rr').value,regNo=$('rg').value.trim().replace(/\s+/g,'');if(!name||!role)return;
+  if(!own&&!/^(無|[A-Za-z0-9-]{4,20})$/.test(regNo)){err('登錄字號請填英文或數字（4 碼以上）；新人還沒有字號請填「無」。');return}
   e.submitter&&(e.submitter.disabled=true);
-  try{await db.doc('users/'+u.uid).set({name,email:u.email,role,status:own?'approved':'pending',createdAt:Date.now()});await route(u)}
+  try{await db.doc('users/'+u.uid).set({name,email:u.email,role,regNo,status:own?'approved':'pending',createdAt:Date.now()});await route(u)}
   catch(x){err('送出沒有成功：'+(x.code==='permission-denied'?'資料庫規則還沒設定好，請主委檢查 Firestore 規則。':x.message));e.submitter&&(e.submitter.disabled=false)}
  };
 }
@@ -180,7 +182,7 @@ async function listUsers(){
  ['uPend','uOk','uOff'].forEach(k=>$(k).innerHTML='<p class="note">讀取中…</p>');
  let qs;try{qs=await db.collection('users').get()}catch(e){$('uPend').innerHTML='<p class="msg">讀不到成員名單：'+esc(e.message)+'</p>';return}
  const all=qs.docs.map(x=>({id:x.id,...x.data()})).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
- const row=u=>`<div class="u" data-uid="${esc(u.id)}"><div class="n">${esc(u.name)}<span class="tag ${u.status==='approved'?'a':u.status==='pending'?'p':'s'}">${u.status==='approved'?'已核准':u.status==='pending'?'待核准':'停用'}</span><small>${esc(u.email)}</small></div>
+ const row=u=>`<div class="u" data-uid="${esc(u.id)}"><div class="n">${esc(u.name)}<span class="tag ${u.status==='approved'?'a':u.status==='pending'?'p':'s'}">${u.status==='approved'?'已核准':u.status==='pending'?'待核准':'停用'}</span><small>${esc(u.email)}</small><small>登錄字號：${esc(u.regNo||'（未填）')}</small></div>
   <select data-role aria-label="職稱">${ROLES.map(r=>`<option ${r===u.role?'selected':''}>${r}</option>`).join('')}</select>
   <div class="acts">${u.status==='approved'?DUTIES.map(t=>`<label class="dt"><input type="checkbox" data-duty="${t}" ${(u.duties||[]).includes(t)?'checked':''}>${t}</label>`).join(''):''}${u.status!=='approved'?'<button class="ap" data-act="approve">核准</button>':''}${u.status==='approved'&&u.id!==ME.uid?'<button class="sp" data-act="stop">停用</button>':''}${u.status==='pending'?'<button class="rj" data-act="del">拒絕並刪除</button>':''}${u.status==='stopped'?'<button class="rj" data-act="del">刪除</button>':''}</div></div>`;
  const put=(k,l,e)=>$(k).innerHTML=l.length?l.map(row).join(''):`<p class="note">${e}</p>`;
