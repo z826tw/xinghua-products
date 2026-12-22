@@ -17,11 +17,12 @@
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:#f3f6fb;color:#16202e;font:16px/1.6 "PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif}
 button,input,select{font:inherit}
-.bar{position:fixed;top:0;left:0;right:0;height:calc(34px + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) 10px 0;display:flex;align-items:center;gap:8px;background:#0b4f9c;color:#fff;font-size:13px;z-index:20}
+.bar{position:fixed;top:0;left:0;right:0;height:calc(42px + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) 10px 0;display:flex;align-items:center;gap:8px;background:#0b4f9c;color:#fff;font-size:13px;z-index:20}
 .bar b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.bar .hm{border:0;padding:0;background:transparent;display:flex;align-items:center;height:30px}.bar .hm img{height:28px;width:auto;display:block}
 .bar button{border:1px solid #ffffff80;background:transparent;color:#fff;border-radius:999px;padding:2px 12px;font-size:13px;cursor:pointer}
 .bar[hidden]{display:none}
-#app{position:fixed;left:0;right:0;bottom:0;top:calc(34px + env(safe-area-inset-top,0px));width:100%;height:calc(100% - 34px - env(safe-area-inset-top,0px));border:0;background:#fff}
+#app{position:fixed;left:0;right:0;bottom:0;top:calc(42px + env(safe-area-inset-top,0px));width:100%;height:calc(100% - 42px - env(safe-area-inset-top,0px));border:0;background:#fff}
 #app[hidden]{display:none}
 .gate{min-height:100%;display:grid;place-items:center;padding:24px 16px}
 .gate[hidden]{display:none}
@@ -64,7 +65,7 @@ input,select{width:100%;border:1.5px solid #d3dae5;border-radius:12px;padding:12
 </style>
 </head>
 <body>
-<div class="bar" id="bar" hidden><b id="who"></b><button id="admBtn" type="button" hidden>成員管理</button><button id="outBtn" type="button">登出</button></div>
+<div class="bar" id="bar" hidden><button class="hm" id="homeBtn" type="button" aria-label="回首頁" title="回首頁"><img src="logo-xinghua.png" alt="興華"></button><b id="who"></b><button id="admBtn" type="button" hidden>成員管理</button><button id="outBtn" type="button">登出</button></div>
 <iframe id="app" title="員林興華新商品學習站" hidden></iframe>
 
 <main class="gate" id="gate">
@@ -218,6 +219,7 @@ $('upFile').addEventListener('change',async e=>{
 $('admClose').onclick=()=>{$('adm').hidden=true;loadApp()};
 $('admBtn').onclick=openAdm;
 $('outBtn').onclick=()=>auth.signOut();
+$('homeBtn').onclick=()=>{try{const w=$('app').contentWindow;if(w.location.hash&&w.location.hash!=='#'&&w.location.hash!=='#home')w.location.hash=APP==='hr'?'home':'';else if(w.go)w.go('home');w.scrollTo(0,0)}catch(e){}};
 
 try{
  firebase.initializeApp(cfg);auth=firebase.auth();db=firebase.firestore();
